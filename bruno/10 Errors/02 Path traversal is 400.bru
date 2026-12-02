@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/files/..%2F..%2Fetc%2Fpasswd
+  url: {{baseUrl}}/files/a%2F..%2F..%2Fsecret.txt
   body: none
   auth: basic
 }
@@ -22,4 +22,11 @@ headers {
 assert {
   res.status: eq 400
   res.body.type: contains /problems/malformed-request
+  res.body.instance: eq /files/a/../../secret.txt
+}
+
+docs {
+  The decoded path `a/../../secret.txt` tries to leave the storage root, so the API rejects it.
+  (A URL that already climbs above `/` at the HTTP level, such as `/files/..%2F..%2Fetc`, is
+  stopped by Cloudflare's edge before it reaches the Pi - the layered system at work.)
 }

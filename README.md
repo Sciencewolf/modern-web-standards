@@ -290,6 +290,11 @@ behave correctly:
 - **Shared caches:** `Cache-Control` and `Vary` are set so that shared caches never mix up
   users. Revocable share downloads are `private`, so Cloudflare does not keep serving them
   after a revoke.
+- **Edge filtering:** the layers can act on their own. A URL that climbs above the site root at the
+  HTTP level, such as `/files/..%2F..%2Fetc%2Fpasswd`, is rejected by Cloudflare's edge with an HTML
+  `400` before it ever reaches the Pi. A traversal that only shows up after decoding inside the
+  path (`/files/a%2F..%2F..%2Fsecret.txt`) reaches the API, which answers with its own
+  `400` problem document. The Bruno request uses the second form so it tests the API itself.
 - **Proxies:** `TRUST_PROXY` tells the app how many proxies to trust for the client address
   and scheme. Behind the tunnel the rate limiter keys on `CF-Connecting-IP`.
 
