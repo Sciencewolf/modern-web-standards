@@ -86,6 +86,52 @@ The image runs gunicorn as an unprivileged user, and its `HEALTHCHECK` calls `GE
 `TRUST_PROXY=1` is only needed behind a reverse proxy (cloudflared): with it, the app takes the
 client address and scheme from the forwarded headers.
 
+### Raspberry Pi with Cloudflare Tunnel
+
+The live demo runs at **<https://mws.martonaron.dev>**, next to other containers on the same Pi.
+
+```bash
+git clone https://github.com/Sciencewolf/modern-web-standards.git
+cd modern-web-standards
+./deploy.sh
+```
+
+`deploy.sh` does the following:
+
+1. Builds the image and labels it with the git commit.
+2. Creates `/srv/pi-drive/data` and gives it to the container user.
+3. On the first run, generates random `OWNER_PASSWORD` and `GUEST_PASSWORD` into
+   `/etc/pi-drive/prod.env` (mode 600). Later deploys reuse them.
+4. Starts the container with `--restart unless-stopped` on `127.0.0.1:8090` (not reachable from
+   the network, only through the tunnel) and `TRUST_PROXY=1`.
+5. Waits for the Docker health check.
+
+`./deploy.sh stop` removes the container but keeps the data and the secrets.
+
+To publish the container, the existing `cloudflared` tunnel gets one more ingress rule, placed
+before the catch-all rule:
+
+```yaml
+ingress:
+  - hostname: mws.martonaron.dev
+    service: http://localhost:8090
+  # ... existing rules ...
+  - service: http_status:404
+```
+
+A DNS route connects the hostname to the tunnel (a proxied `CNAME` to
+`<TUNNEL_ID>.cfargotunnel.com`):
+
+```bash
+cloudflared tunnel route dns <TUNNEL_NAME_OR_ID> mws.martonaron.dev
+```
+
+Cloudflare terminates HTTPS, and `cloudflared` forwards to the container. The app takes the
+original scheme, host and client address from the forwarded headers, so problem `type` URIs
+are `https://mws.martonaron.dev/problems/...`. The Bruno `pi` environment points at the live
+demo; it only touches its own `guest/bruno-test` and `bruno-private` folders and removes them
+afterwards.
+
 ### Configuration
 
 | Variable | Default | Meaning |

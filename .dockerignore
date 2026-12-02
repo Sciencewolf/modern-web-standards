@@ -19,3 +19,4 @@ scripts/
 README.md
 .env.example
 requirements-dev.txt
+deploy.sh
