@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 
 from flask import Response, current_app, request
 from werkzeug.exceptions import MethodNotAllowed, NotFound
@@ -11,6 +12,7 @@ from werkzeug.routing import RequestRedirect
 
 from .auth import User, current_user
 from .negotiation import API_TYPES, negotiate, serialize
+from .problems import ApiProblem
 
 METHOD_ORDER = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 
@@ -100,3 +102,51 @@ def represent(
 def entity_etags(doc: dict, offers: list[str] | None = None) -> set[str]:
     """Strong ETags of every media type variant of a document (for If-Match on writes)."""
     return {make_etag(t, serialize(doc, t)[0]) for t in (offers or API_TYPES)}
+
+
+def paging(default_size: int = 50, max_size: int = 100) -> tuple[int, int]:
+    """Read ?page and ?size; invalid values are a 400 problem."""
+    def number(name: str, default: int, low: int, high: int | None) -> int:
+        raw = request.args.get(name)
+        if raw is None:
+            return default
+        if not raw.isdigit() or int(raw) < low or (high is not None and int(raw) > high):
+            limit = f"between {low} and {high}" if high is not None else f">= {low}"
+            raise ApiProblem(
+                400, f"Query parameter '{name}' must be an integer {limit}.", type_="malformed-request"
+            )
+        return int(raw)
+
+    return number("page", 1, 1, None), number("size", default_size, 1, max_size)
+
+
+def check_if_match(current_etags: set[str] | None) -> None:
+    """RFC 9110 If-Match (strong comparison). current_etags is None when the resource does not exist."""
+    if "If-Match" in request.headers:
+        if_match = request.if_match
+        if if_match.star_tag:
+            ok = current_etags is not None
+        else:
+            ok = current_etags is not None and any(if_match.contains(tag) for tag in current_etags)
+        if not ok:
+            raise ApiProblem(412, "The If-Match precondition does not match the current representation.")
+    if "If-None-Match" in request.headers and request.method not in ("GET", "HEAD"):
+        if_none_match = request.if_none_match
+        if current_etags is not None and (
+            if_none_match.star_tag or any(if_none_match.contains_weak(tag) for tag in current_etags)
+        ):
+            raise ApiProblem(412, "The If-None-Match precondition failed: the resource already exists.")
+
+
+def read_json(required_type: str, accept_header: str, accept_value: str):
+    """Check Content-Type (415) and parse the JSON body (400)."""
+    if request.mimetype != required_type:
+        raise ApiProblem(
+            415,
+            f"The request body must be {required_type}.",
+            headers={accept_header: accept_value},
+        )
+    try:
+        return json.loads(request.get_data(cache=False) or b"")
+    except (ValueError, UnicodeDecodeError):
+        raise ApiProblem(400, "The request body is not valid JSON.", type_="malformed-request") from None

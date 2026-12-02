@@ -13,6 +13,7 @@ from .config import Config
 from .hooks import register_hooks
 from .httputil import PiResponse
 from .problems import register_error_handlers
+from .storage import MetadataPathConverter
 
 
 def create_app(config: Config | None = None) -> Flask:
@@ -43,7 +44,11 @@ def create_app(config: Config | None = None) -> Flask:
     register_error_handlers(app)
     app.teardown_appcontext(db.close_db)
 
-    from .api import root
+    app.url_map.converters["meta"] = MetadataPathConverter
+
+    from .api import files, folders, root
 
     app.register_blueprint(root.bp)
+    app.register_blueprint(folders.bp)
+    app.register_blueprint(files.bp)
     return app
