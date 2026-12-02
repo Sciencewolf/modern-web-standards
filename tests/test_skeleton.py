@@ -27,6 +27,8 @@ def test_entry_point_defaults_to_hal_json(client):
         ("application/hal+xml", "application/hal+xml"),
         ("application/xml", "application/xml"),
         ("text/html,application/xhtml+xml,*/*;q=0.8", "application/hal+json"),
+        # Chrome's real header ranks application/xml (0.9) above */* (0.8)
+        ("text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8", "application/xml"),
     ],
 )
 def test_negotiation(client, accept, expected):

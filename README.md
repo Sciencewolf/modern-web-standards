@@ -88,7 +88,7 @@ client address and scheme from the forwarded headers.
 
 ### Raspberry Pi with Cloudflare Tunnel
 
-The live demo runs at **<https://mws.martonaron.dev>**, next to other containers on the same Pi.
+The live demo runs at **<https://mwsdemo.martonaron.dev>**, next to other containers on the same Pi.
 
 ```bash
 git clone https://github.com/Sciencewolf/modern-web-standards.git
@@ -113,7 +113,7 @@ before the catch-all rule:
 
 ```yaml
 ingress:
-  - hostname: mws.martonaron.dev
+  - hostname: mwsdemo.martonaron.dev
     service: http://localhost:8090
   # ... existing rules ...
   - service: http_status:404
@@ -123,12 +123,12 @@ A DNS route connects the hostname to the tunnel (a proxied `CNAME` to
 `<TUNNEL_ID>.cfargotunnel.com`):
 
 ```bash
-cloudflared tunnel route dns <TUNNEL_NAME_OR_ID> mws.martonaron.dev
+cloudflared tunnel route dns <TUNNEL_NAME_OR_ID> mwsdemo.martonaron.dev
 ```
 
 Cloudflare terminates HTTPS, and `cloudflared` forwards to the container. The app takes the
 original scheme, host and client address from the forwarded headers, so problem `type` URIs
-are `https://mws.martonaron.dev/problems/...`. The Bruno `pi` environment points at the live
+are `https://mwsdemo.martonaron.dev/problems/...`. The Bruno `pi` environment points at the live
 demo; it only touches its own `guest/bruno-test` and `bruno-private` folders and removes them
 afterwards.
 
@@ -420,7 +420,10 @@ dereferenced:
 
 The server picks the representation with `Accept` (RFC 9110 §12.5.1), and responses that
 depend on it carry `Vary: Accept`. With no `Accept` header, or `*/*`, the answer is
-`application/hal+json`. A browser's `text/html,...,*/*;q=0.8` also gets HAL JSON. When no
+`application/hal+json`. Browsers are a good example of negotiation at work: Chrome sends
+`text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8`. HTML is not offered, and
+`application/xml` (q=0.9) ranks above `*/*` (q=0.8), so a browser receives **HAL XML**, exactly
+as its own `Accept` header asks. Clients that send no `Accept`, or only `*/*`, get HAL JSON. When no
 offered type is acceptable the answer is `406`, and the problem document lists the types
 that are available:
 
@@ -709,7 +712,7 @@ Everything survives a restart, and two tests show it:
 
 ### pytest
 
-Run it with `pytest -q`; 103 tests take about a second. They cover:
+Run it with `pytest -q`; 104 tests take about a second. They cover:
 
 - negotiation edge cases (none, `*/*`, the browser header, XML, `text/csv`);
 - the problem format of every error class;
@@ -806,6 +809,8 @@ Ambiguous points, the reading that was chosen, and deliberate deviations:
   depends on the user is deeper in the API and is `private`.
 - **Share downloads are `private`, not `public`.** Otherwise Cloudflare could keep serving a
   revoked link.
+- **Browsers get XML.** The server honours the `q` values exactly (RFC 9110) instead of
+  special-casing browsers. Chrome ranks `application/xml` above `*/*`, so it receives HAL XML.
 - **`/health` is not negotiated.** It is always plain JSON for the Docker `HEALTHCHECK`.
 - **Not in Bruno:** `410`, `413` and `429`. A share lives at least one hour, and the other
   two would need a huge upload or flooding the server. pytest covers all three.
