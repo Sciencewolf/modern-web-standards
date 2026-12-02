@@ -1,0 +1,30 @@
+meta {
+  name: Malformed JSON is 400
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}{{fileHref}}
+  body: text
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/merge-patch+json
+}
+
+body:text {
+  {"name": 
+}
+
+assert {
+  res.status: eq 400
+  res.body.type: contains /problems/malformed-request
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Find it in the trash
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}{{trashHref}}?size=100
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  const entry = res.getBody()._embedded.item.find(i => i.originalPath === "guest/bruno-test/hello-renamed.txt");
+  bru.setVar("trashEntryHref", entry._links.self.href);
+}

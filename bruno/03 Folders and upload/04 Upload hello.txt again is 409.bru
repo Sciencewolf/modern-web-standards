@@ -1,0 +1,33 @@
+meta {
+  name: Upload hello.txt again is 409
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: multipartForm
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:multipart-form {
+  file: @file(fixtures/hello.txt)
+}
+
+assert {
+  res.status: eq 409
+  res.headers["content-type"]: contains application/problem+json
+}
+
+docs {
+  POST only creates. Replacing an existing file is PUT on /files/{path}/content.
+}

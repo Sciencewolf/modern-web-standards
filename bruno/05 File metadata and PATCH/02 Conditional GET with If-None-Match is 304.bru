@@ -1,0 +1,31 @@
+meta {
+  name: Conditional GET with If-None-Match is 304
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}{{fileHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  If-None-Match: {{metaEtag}}
+}
+
+assert {
+  res.status: eq 304
+}
+
+tests {
+  test("res.headers.etag: eq {{metaEtag}}", function () {
+    expect(res.getHeader("etag")).to.equal(bru.getVar("metaEtag"));
+  });
+}

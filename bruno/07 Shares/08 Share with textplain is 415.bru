@@ -1,0 +1,30 @@
+meta {
+  name: Share with text/plain is 415
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}{{sharesHref}}
+  body: text
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: text/plain
+}
+
+body:text {
+  file={{fileHref}}
+}
+
+assert {
+  res.status: eq 415
+  res.headers["accept-post"]: eq application/json
+}

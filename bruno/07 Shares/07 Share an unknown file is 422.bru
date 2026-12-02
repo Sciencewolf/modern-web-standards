@@ -1,0 +1,39 @@
+meta {
+  name: Share an unknown file is 422
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}{{sharesHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:json {
+  {
+    "file": "/files/guest/bruno-test/missing.txt",
+    "expiresInHours": 0
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.type: contains /problems/validation-error
+}
+
+tests {
+  test("pointers for both members", function () {
+    const pointers = res.getBody().errors.map(e => e.pointer).sort();
+    expect(pointers).to.deep.equal(["#/expiresInHours", "#/file"]);
+  });
+}

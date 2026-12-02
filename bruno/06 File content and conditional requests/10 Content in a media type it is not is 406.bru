@@ -1,0 +1,26 @@
+meta {
+  name: Content in a media type it is not is 406
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: image/png
+}
+
+assert {
+  res.status: eq 406
+  res.headers["content-type"]: contains application/problem+json
+  res.body.available[0]: eq text/plain
+}

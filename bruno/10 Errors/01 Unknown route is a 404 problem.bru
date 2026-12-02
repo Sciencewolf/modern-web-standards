@@ -1,0 +1,24 @@
+meta {
+  name: Unknown route is a 404 problem
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/no-such-resource
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 404
+  res.headers["content-type"]: contains application/problem+json
+  res.body.type: eq about:blank
+  res.body.instance: eq /no-such-resource
+  res.body.requestId: isDefined
+  res.headers["cache-control"]: eq no-store
+}

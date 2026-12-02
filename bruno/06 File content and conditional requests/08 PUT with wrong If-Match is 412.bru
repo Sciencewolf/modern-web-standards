@@ -1,0 +1,31 @@
+meta {
+  name: PUT with wrong If-Match is 412
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: text
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: text/plain
+  If-Match: "not-the-current-etag"
+}
+
+body:text {
+  lost update
+}
+
+assert {
+  res.status: eq 412
+  res.headers["content-type"]: contains application/problem+json
+}

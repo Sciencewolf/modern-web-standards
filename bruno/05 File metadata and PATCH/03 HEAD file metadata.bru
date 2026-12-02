@@ -1,0 +1,30 @@
+meta {
+  name: HEAD file metadata
+  type: http
+  seq: 3
+}
+
+head {
+  url: {{baseUrl}}{{fileHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("res.headers.etag: eq {{metaEtag}}", function () {
+    expect(res.getHeader("etag")).to.equal(bru.getVar("metaEtag"));
+  });
+}

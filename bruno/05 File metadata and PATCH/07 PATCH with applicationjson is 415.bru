@@ -1,0 +1,33 @@
+meta {
+  name: PATCH with application/json is 415
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}{{fileHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "description": "x"
+  }
+}
+
+assert {
+  res.status: eq 415
+  res.headers["content-type"]: contains application/problem+json
+  res.headers["accept-patch"]: eq application/merge-patch+json
+}

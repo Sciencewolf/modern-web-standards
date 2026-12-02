@@ -1,0 +1,24 @@
+meta {
+  name: Restored entry is gone from the trash
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}{{trashEntryHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 404
+}

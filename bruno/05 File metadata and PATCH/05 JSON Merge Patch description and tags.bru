@@ -1,0 +1,42 @@
+meta {
+  name: JSON Merge Patch description and tags
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}{{fileHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/merge-patch+json
+  If-Match: {{metaEtag}}
+}
+
+body:json {
+  {
+    "description": "Uploaded by Bruno",
+    "tags": [
+      "demo",
+      "bruno"
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.description: eq Uploaded by Bruno
+  res.body.tags.length: eq 2
+}
+
+docs {
+  RFC 7396 JSON Merge Patch with optimistic locking (If-Match).
+}

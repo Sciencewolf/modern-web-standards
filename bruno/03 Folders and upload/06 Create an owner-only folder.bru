@@ -1,0 +1,31 @@
+meta {
+  name: Create an owner-only folder
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/folders
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:json {
+  {
+    "name": "bruno-private"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.headers.location: eq /folders/bruno-private
+}

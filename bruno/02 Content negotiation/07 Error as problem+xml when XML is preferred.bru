@@ -1,0 +1,26 @@
+meta {
+  name: Error as problem+xml when XML is preferred
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/no-such-resource
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/xml
+}
+
+assert {
+  res.status: eq 404
+  res.headers["content-type"]: contains application/problem+xml
+  res.body: contains urn:ietf:rfc:7807
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Hidden files do not exist
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/files/.pidrive.sqlite3/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+assert {
+  res.status: eq 404
+  res.headers["content-type"]: contains application/problem+json
+}

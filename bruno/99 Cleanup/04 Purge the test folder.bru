@@ -1,0 +1,24 @@
+meta {
+  name: Purge the test folder
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}{{trashTestHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 204
+}

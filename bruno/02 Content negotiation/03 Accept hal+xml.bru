@@ -1,0 +1,26 @@
+meta {
+  name: Accept hal+xml
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/folders/guest
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+xml
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: contains application/hal+xml
+  res.body: contains "<resource href=\"/folders/guest?page=1&amp;size=50\""
+}

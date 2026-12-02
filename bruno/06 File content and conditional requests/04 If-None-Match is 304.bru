@@ -1,0 +1,31 @@
+meta {
+  name: If-None-Match is 304
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  If-None-Match: {{contentEtag}}
+}
+
+assert {
+  res.status: eq 304
+  res.headers["last-modified"]: eq {{contentLastModified}}
+}
+
+tests {
+  test("res.headers.etag: eq {{contentEtag}}", function () {
+    expect(res.getHeader("etag")).to.equal(bru.getVar("contentEtag"));
+  });
+}

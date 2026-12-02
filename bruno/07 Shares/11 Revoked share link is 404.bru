@@ -1,0 +1,16 @@
+meta {
+  name: Revoked share link is 404
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}{{shareContentHref}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.headers["content-type"]: contains application/problem+json
+}

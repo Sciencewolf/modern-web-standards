@@ -1,0 +1,17 @@
+meta {
+  name: OpenAPI description (service-desc)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/openapi.yaml
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: contains application/yaml
+  res.body: contains "openapi: 3.1.0"
+}

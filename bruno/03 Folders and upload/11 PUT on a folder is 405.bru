@@ -1,0 +1,26 @@
+meta {
+  name: PUT on a folder is 405
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/folders/guest
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 405
+  res.headers["content-type"]: contains application/problem+json
+  res.headers.allow: eq "GET, HEAD, POST, DELETE, OPTIONS"
+}

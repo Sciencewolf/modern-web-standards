@@ -1,0 +1,30 @@
+meta {
+  name: Find the trashed test folders
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}{{trashHref}}?size=100
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  const items = res.getBody()._embedded.item;
+  bru.setVar("trashTestHref", items.find(i => i.originalPath === "guest/bruno-test")._links.self.href);
+  bru.setVar("trashPrivateHref", items.find(i => i.originalPath === "bruno-private")._links.self.href);
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Uploaded HTML is sandboxed
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/evil.html/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: contains text/html
+  res.headers["content-security-policy"]: contains sandbox
+  res.headers["content-security-policy"]: contains "default-src 'none'"
+}
+
+docs {
+  Uploaded HTML/SVG could run script on our origin; `sandbox` + `default-src 'none'` neutralize it.
+}

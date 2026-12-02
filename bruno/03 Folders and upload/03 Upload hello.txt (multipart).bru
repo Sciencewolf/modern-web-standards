@@ -1,0 +1,34 @@
+meta {
+  name: Upload hello.txt (multipart)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: multipartForm
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:multipart-form {
+  file: @file(fixtures/hello.txt)
+}
+
+assert {
+  res.status: eq 201
+  res.headers.location: eq /files/guest/bruno-test/hello.txt
+  res.body.mediaType: eq text/plain
+}
+
+script:post-response {
+  bru.setVar("fileHref", res.getHeader("location"));
+}

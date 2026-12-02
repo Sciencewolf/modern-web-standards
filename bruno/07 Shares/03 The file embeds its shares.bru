@@ -1,0 +1,30 @@
+meta {
+  name: The file embeds its shares
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}{{fileHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("res.body._embedded[\"pd:shares\"][0].id: eq {{shareId}}", function () {
+    expect(res.getBody()._embedded["pd:shares"][0].id).to.equal(bru.getVar("shareId"));
+  });
+}

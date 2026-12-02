@@ -1,0 +1,24 @@
+meta {
+  name: Delete the test folder
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 204
+}

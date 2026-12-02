@@ -1,0 +1,28 @@
+meta {
+  name: Purge the owner-only folder
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}{{trashPrivateHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Only the entries this run created are purged; DELETE /trash would empty the whole trash.
+}

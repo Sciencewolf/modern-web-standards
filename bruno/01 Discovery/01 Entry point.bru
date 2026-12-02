@@ -1,0 +1,45 @@
+meta {
+  name: Entry point
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: eq application/hal+json
+  res.headers["cache-control"]: eq "public, max-age=3600"
+  res.headers.link: contains rel="service-desc"
+  res.body._links.self.href: eq /
+}
+
+script:post-response {
+  const links = res.getBody()._links;
+  bru.setVar("rootFolderHref", links["pd:root-folder"].href);
+  bru.setVar("meHref", links["pd:me"].href);
+  bru.setVar("sharesHref", links["pd:shares"].href);
+  bru.setVar("trashHref", links["pd:trash"].href);
+}
+
+tests {
+  test("links to everything with IANA and pd: relations", function () {
+    const links = res.getBody()._links;
+    for (const rel of ["self", "curies", "pd:root-folder", "pd:file", "pd:folder", "pd:shares", "pd:trash", "pd:me", "service-desc", "service-doc"]) {
+      expect(links).to.have.property(rel);
+    }
+    expect(links["pd:file"].templated).to.equal(true);
+  });
+}
+
+docs {
+  Single entry point. The client only needs this URI; every other URI is discovered from `_links` (HATEOAS, Richardson level 3). The `Link` header carries `service-desc` and `service-doc`.
+}

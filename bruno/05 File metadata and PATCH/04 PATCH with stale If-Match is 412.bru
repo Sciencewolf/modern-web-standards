@@ -1,0 +1,33 @@
+meta {
+  name: PATCH with stale If-Match is 412
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}{{fileHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/merge-patch+json
+  If-Match: "stale-etag"
+}
+
+body:json {
+  {
+    "description": "never applied"
+  }
+}
+
+assert {
+  res.status: eq 412
+  res.headers["content-type"]: contains application/problem+json
+}

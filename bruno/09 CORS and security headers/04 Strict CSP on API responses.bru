@@ -1,0 +1,22 @@
+meta {
+  name: Strict CSP on API responses
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-security-policy"]: eq "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  res.headers["x-content-type-options"]: eq nosniff
+  res.headers["referrer-policy"]: eq no-referrer
+}

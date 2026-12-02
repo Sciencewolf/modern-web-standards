@@ -1,0 +1,26 @@
+meta {
+  name: Get the trash entry
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}{{trashEntryHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.deletedBy: eq {{ownerUser}}
+  res.body.type: eq file
+}

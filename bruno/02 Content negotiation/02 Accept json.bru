@@ -1,0 +1,25 @@
+meta {
+  name: Accept json
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/folders/guest
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/json
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: eq application/json
+}

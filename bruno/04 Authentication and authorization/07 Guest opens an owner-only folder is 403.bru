@@ -1,0 +1,29 @@
+meta {
+  name: Guest opens an owner-only folder is 403
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/folders/bruno-private
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 403
+  res.headers["content-type"]: contains application/problem+json
+}
+
+docs {
+  401 = who are you? 403 = I know who you are and you may not.
+}

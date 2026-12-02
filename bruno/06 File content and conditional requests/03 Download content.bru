@@ -1,0 +1,30 @@
+meta {
+  name: Download content
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: contains text/plain
+  res.body: eq second version
+  res.headers["cache-control"]: eq "private, no-cache"
+  res.headers["accept-ranges"]: eq bytes
+  res.headers["last-modified"]: isDefined
+}
+
+script:post-response {
+  bru.setVar("contentEtag", res.getHeader("etag"));
+  bru.setVar("contentLastModified", res.getHeader("last-modified"));
+}

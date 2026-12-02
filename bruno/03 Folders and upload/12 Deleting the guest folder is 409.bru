@@ -1,0 +1,25 @@
+meta {
+  name: Deleting the guest folder is 409
+  type: http
+  seq: 12
+}
+
+delete {
+  url: {{baseUrl}}/folders/guest
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 409
+  res.headers["content-type"]: contains application/problem+json
+}

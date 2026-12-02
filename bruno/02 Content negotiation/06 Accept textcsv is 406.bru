@@ -1,0 +1,27 @@
+meta {
+  name: Accept text/csv is 406
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/folders/guest
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: text/csv
+}
+
+assert {
+  res.status: eq 406
+  res.headers["content-type"]: contains application/problem+json
+  res.body.status: eq 406
+  res.body.available: contains application/hal+xml
+}

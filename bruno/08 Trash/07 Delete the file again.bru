@@ -1,0 +1,24 @@
+meta {
+  name: Delete the file again
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}{{fileHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 204
+}

@@ -1,0 +1,30 @@
+meta {
+  name: PATCH on content is 405
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/merge-patch+json
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 405
+  res.headers.allow: eq "GET, HEAD, PUT, OPTIONS"
+}

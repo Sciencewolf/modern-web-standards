@@ -1,0 +1,33 @@
+meta {
+  name: Merge patch null removes the description
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}{{fileHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/merge-patch+json
+}
+
+body:json {
+  {
+    "description": null
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.description: isNull
+  res.body.tags.length: eq 2
+}

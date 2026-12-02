@@ -1,0 +1,33 @@
+meta {
+  name: Upload evil.html
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: multipartForm
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:multipart-form {
+  file: @file(fixtures/evil.html)
+}
+
+assert {
+  res.status: eq 201
+  res.headers.location: eq /files/guest/bruno-test/evil.html
+}
+
+docs {
+  Used later to show that uploaded HTML is served with a sandboxing CSP.
+}

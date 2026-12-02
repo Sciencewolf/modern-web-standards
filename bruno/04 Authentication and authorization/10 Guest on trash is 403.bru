@@ -1,0 +1,25 @@
+meta {
+  name: Guest on trash is 403
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}{{trashHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 403
+  res.headers["content-type"]: contains application/problem+json
+}

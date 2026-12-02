@@ -1,0 +1,28 @@
+meta {
+  name: CORS preflight for an authenticated PATCH
+  type: http
+  seq: 1
+}
+
+options {
+  url: {{baseUrl}}/files/guest/bruno-test/evil.html
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Access-Control-Request-Method: PATCH
+  Access-Control-Request-Headers: authorization, content-type
+}
+
+assert {
+  res.status: eq 204
+  res.headers["access-control-allow-origin"]: eq *
+  res.headers["access-control-allow-methods"]: contains PATCH
+  res.headers["access-control-allow-headers"]: contains Authorization
+}
+
+docs {
+  Preflights never carry credentials, so they are answered without authentication.
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Create it again is 409
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/folders/guest
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:json {
+  {
+    "name": "bruno-test"
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.headers["content-type"]: contains application/problem+json
+  res.body.type: contains /problems/conflict
+}

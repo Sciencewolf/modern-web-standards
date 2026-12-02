@@ -1,0 +1,17 @@
+meta {
+  name: Swagger UI (service-doc)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/docs
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: contains text/html
+  res.headers["content-security-policy"]: contains "script-src 'self'"
+}

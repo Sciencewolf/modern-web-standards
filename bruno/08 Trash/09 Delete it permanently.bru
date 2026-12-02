@@ -1,0 +1,24 @@
+meta {
+  name: Delete it permanently
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}{{trashEntryHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 204
+}

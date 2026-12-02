@@ -1,0 +1,30 @@
+meta {
+  name: Restore via pd:restore (POST)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}{{restoreHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 201
+  res.headers.location: eq {{fileHref}}
+  res.body.tags.length: eq 2
+}
+
+docs {
+  Restoring creates the file again at its original URI: 201 + Location. Metadata comes back too.
+}

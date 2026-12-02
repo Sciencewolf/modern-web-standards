@@ -1,0 +1,30 @@
+meta {
+  name: Guest reads a file in the guest folder
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/hello.txt
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body._links.edit: isUndefined
+  res.body._links["edit-media"]: isUndefined
+}
+
+docs {
+  Hypermedia reflects permissions: the guest gets no write controls.
+}

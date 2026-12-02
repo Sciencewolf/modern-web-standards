@@ -1,0 +1,24 @@
+meta {
+  name: If-Modified-Since is 304
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  If-Modified-Since: {{contentLastModified}}
+}
+
+assert {
+  res.status: eq 304
+}

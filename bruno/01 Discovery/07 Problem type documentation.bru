@@ -1,0 +1,20 @@
+meta {
+  name: Problem type documentation
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/problems/validation-error
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq 422
+}

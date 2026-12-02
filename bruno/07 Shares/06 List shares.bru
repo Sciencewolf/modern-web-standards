@@ -1,0 +1,32 @@
+meta {
+  name: List shares
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}{{sharesHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.totalItems: gte 1
+}
+
+tests {
+  test("contains the new share", function () {
+    const ids = res.getBody()._embedded.item.map(s => s.id);
+    expect(ids).to.include(bru.getVar("shareId"));
+  });
+}

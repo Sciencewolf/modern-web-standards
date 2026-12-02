@@ -1,0 +1,24 @@
+meta {
+  name: Permanently deleted entry is 404
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}{{trashEntryHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 404
+}

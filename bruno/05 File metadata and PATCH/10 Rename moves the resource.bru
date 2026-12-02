@@ -1,0 +1,39 @@
+meta {
+  name: Rename moves the resource
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}{{fileHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/merge-patch+json
+}
+
+body:json {
+  {
+    "name": "hello-renamed.txt"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.headers.location: eq /files/guest/bruno-test/hello-renamed.txt
+  res.body.name: eq hello-renamed.txt
+  res.body.tags.length: eq 2
+}
+
+script:post-response {
+  bru.setVar("oldFileHref", bru.getVar("fileHref"));
+  bru.setVar("fileHref", res.getHeader("location"));
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Paging with size=1
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/folders/guest/bruno-test?page=1&size=1
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.totalItems: eq 2
+  res.body.totalPages: eq 2
+  res.body._links.next.href: eq "/folders/guest/bruno-test?page=2&size=1"
+  res.body._links.last.href: eq "/folders/guest/bruno-test?page=2&size=1"
+  res.body._embedded.item.length: eq 1
+}

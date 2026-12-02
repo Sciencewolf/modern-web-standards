@@ -1,0 +1,25 @@
+meta {
+  name: Old URI is 404 after rename
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}{{oldFileHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 404
+  res.headers["content-type"]: contains application/problem+json
+}

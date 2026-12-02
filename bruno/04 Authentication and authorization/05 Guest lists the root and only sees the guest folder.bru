@@ -1,0 +1,35 @@
+meta {
+  name: Guest lists the root and only sees the guest folder
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/folders
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("owner-only folders are hidden", function () {
+    const names = res.getBody()._embedded.item.map(i => i.name);
+    expect(names).to.deep.equal(["guest"]);
+  });
+
+  test("res.body._links[\"pd:upload\"]: isUndefined", function () {
+    expect(res.getBody()._links["pd:upload"]).to.be.undefined;
+  });
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Get file metadata
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}{{fileHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.headers.etag: isDefined
+  res.body._links.up.href: eq /folders/guest/bruno-test
+  res.body._links.enclosure.href: eq /files/guest/bruno-test/hello.txt/content
+  res.body._links["edit-media"].href: eq /files/guest/bruno-test/hello.txt/content
+  res.body._links.edit.href: eq {{fileHref}}
+}
+
+script:post-response {
+  bru.setVar("metaEtag", res.getHeader("etag"));
+}

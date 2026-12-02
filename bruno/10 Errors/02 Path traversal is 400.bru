@@ -1,0 +1,25 @@
+meta {
+  name: Path traversal is 400
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/files/..%2F..%2Fetc%2Fpasswd
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 400
+  res.body.type: contains /problems/malformed-request
+}

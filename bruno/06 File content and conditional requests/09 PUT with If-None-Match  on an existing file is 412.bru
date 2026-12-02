@@ -1,0 +1,31 @@
+meta {
+  name: PUT with If-None-Match * on an existing file is 412
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: text
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: text/plain
+  If-None-Match: *
+}
+
+body:text {
+  create only
+}
+
+assert {
+  res.status: eq 412
+  res.headers["content-type"]: contains application/problem+json
+}

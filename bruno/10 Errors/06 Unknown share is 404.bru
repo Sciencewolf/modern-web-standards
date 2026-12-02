@@ -1,0 +1,16 @@
+meta {
+  name: Unknown share is 404
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/shares/does-not-exist/content
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.headers["content-type"]: contains application/problem+json
+}

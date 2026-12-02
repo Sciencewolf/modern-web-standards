@@ -1,0 +1,25 @@
+meta {
+  name: Extension relation documentation
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/rels/upload
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.rel: eq pd:upload
+  res.headers["cache-control"]: eq "public, max-age=86400"
+}
+
+docs {
+  CURIE `pd` expands to `/rels/{rel}`: every extension relation is dereferenceable.
+}

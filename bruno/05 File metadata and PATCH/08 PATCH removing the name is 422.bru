@@ -1,0 +1,40 @@
+meta {
+  name: PATCH removing the name is 422
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}{{fileHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: application/merge-patch+json
+}
+
+body:json {
+  {
+    "name": null,
+    "size": 1
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.type: contains /problems/validation-error
+}
+
+tests {
+  test("each error has a JSON Pointer", function () {
+    const pointers = res.getBody().errors.map(e => e.pointer).sort();
+    expect(pointers).to.deep.equal(["#/name", "#/size"]);
+  });
+}

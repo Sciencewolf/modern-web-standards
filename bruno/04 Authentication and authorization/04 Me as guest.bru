@@ -1,0 +1,33 @@
+meta {
+  name: Me as guest
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}{{meHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.role: eq guest
+  res.body.canWrite: eq false
+  res.body.readableFolders[0]: eq guest
+}
+
+tests {
+  test("res.body._links[\"pd:trash\"]: isUndefined", function () {
+    expect(res.getBody()._links["pd:trash"]).to.be.undefined;
+  });
+}

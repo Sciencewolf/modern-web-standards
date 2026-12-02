@@ -1,0 +1,31 @@
+meta {
+  name: HEAD entry point
+  type: http
+  seq: 2
+}
+
+head {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.headers.etag: isDefined
+  res.headers["content-type"]: eq application/hal+json
+}
+
+tests {
+  test("no body", function () {
+    expect(res.getBody() || "").to.equal("");
+  });
+}
+
+docs {
+  HEAD returns the same headers as GET without a body.
+}

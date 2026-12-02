@@ -1,0 +1,26 @@
+meta {
+  name: Method not allowed is 405 with Allow
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 405
+  res.headers["content-type"]: contains application/problem+json
+  res.headers.allow: eq "GET, HEAD, OPTIONS"
+}

@@ -1,0 +1,17 @@
+meta {
+  name: OPTIONS folder
+  type: http
+  seq: 10
+}
+
+options {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+  res.headers.allow: eq "GET, HEAD, POST, DELETE, OPTIONS"
+  res.headers["accept-post"]: eq "multipart/form-data, application/json"
+}

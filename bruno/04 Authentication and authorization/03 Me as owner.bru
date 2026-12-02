@@ -1,0 +1,32 @@
+meta {
+  name: Me as owner
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}{{meHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.role: eq owner
+  res.body.canWrite: eq true
+}
+
+tests {
+  test("res.body._links[\"pd:trash\"].href: eq /trash", function () {
+    expect(res.getBody()._links["pd:trash"].href).to.equal("/trash");
+  });
+}

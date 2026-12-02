@@ -1,0 +1,28 @@
+meta {
+  name: Owner revokes the share
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}{{shareHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Identity based rule: only the user recorded as `createdBy` may revoke a share.
+}

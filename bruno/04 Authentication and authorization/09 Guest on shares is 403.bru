@@ -1,0 +1,25 @@
+meta {
+  name: Guest on shares is 403
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}{{sharesHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 403
+  res.headers["content-type"]: contains application/problem+json
+}

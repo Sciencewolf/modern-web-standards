@@ -1,0 +1,25 @@
+meta {
+  name: Invalid paging parameter is 400
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/folders/guest?size=0
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 400
+  res.body.type: contains /problems/malformed-request
+}

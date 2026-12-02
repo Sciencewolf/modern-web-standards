@@ -1,0 +1,16 @@
+meta {
+  name: OPTIONS entry point
+  type: http
+  seq: 3
+}
+
+options {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+  res.headers.allow: eq "GET, HEAD, OPTIONS"
+}

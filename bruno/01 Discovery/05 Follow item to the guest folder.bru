@@ -1,0 +1,32 @@
+meta {
+  name: Follow item to the guest folder
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}{{guestFolderHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.name: eq guest
+  res.body._links.up.href: eq /folders
+}
+
+tests {
+  test("res.body._links[\"pd:upload\"].href: eq /folders/guest", function () {
+    expect(res.getBody()._links["pd:upload"].href).to.equal("/folders/guest");
+  });
+}

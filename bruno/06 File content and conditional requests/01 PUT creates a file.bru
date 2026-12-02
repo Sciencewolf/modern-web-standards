@@ -1,0 +1,31 @@
+meta {
+  name: PUT creates a file
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: text
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: text/plain
+}
+
+body:text {
+  first version
+}
+
+assert {
+  res.status: eq 201
+  res.headers.location: eq /files/guest/bruno-test/notes.txt
+  res.headers["cache-control"]: eq no-store
+}

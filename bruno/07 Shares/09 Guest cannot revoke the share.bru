@@ -1,0 +1,25 @@
+meta {
+  name: Guest cannot revoke the share
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}{{shareHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 403
+  res.headers["content-type"]: contains application/problem+json
+}

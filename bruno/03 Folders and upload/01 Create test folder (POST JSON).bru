@@ -1,0 +1,33 @@
+meta {
+  name: Create test folder (POST JSON)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/folders/guest
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:json {
+  {
+    "name": "bruno-test"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.headers.location: eq /folders/guest/bruno-test
+  res.headers["cache-control"]: eq no-store
+  res.body.type: eq folder
+}

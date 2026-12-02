@@ -1,0 +1,19 @@
+meta {
+  name: Conditional public download is 304
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}{{shareContentHref}}
+  body: none
+  auth: none
+}
+
+headers {
+  If-None-Match: {{shareEtag}}
+}
+
+assert {
+  res.status: eq 304
+}

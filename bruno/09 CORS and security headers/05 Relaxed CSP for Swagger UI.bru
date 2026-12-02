@@ -1,0 +1,16 @@
+meta {
+  name: Relaxed CSP for Swagger UI
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/docs
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-security-policy"]: contains "script-src 'self'"
+}

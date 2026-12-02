@@ -1,0 +1,32 @@
+meta {
+  name: Invalid folder name is 422
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:json {
+  {
+    "name": ".hidden"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.type: contains /problems/validation-error
+  res.body.errors[0].pointer: eq "#/name"
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Error responses carry CORS headers too
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}{{meHref}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/hal+json
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 401
+  res.headers["access-control-allow-origin"]: eq *
+  res.headers["access-control-expose-headers"]: contains WWW-Authenticate
+}

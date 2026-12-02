@@ -1,0 +1,41 @@
+meta {
+  name: Create a share (file referenced by URI)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}{{sharesHref}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:json {
+  {
+    "file": "{{fileHref}}",
+    "expiresInHours": 1
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.headers.location: isDefined
+  res.body.file: eq {{fileHref}}
+  res.body.createdBy: eq {{ownerUser}}
+  res.body._links.related.href: eq {{fileHref}}
+}
+
+script:post-response {
+  bru.setVar("shareHref", res.getHeader("location"));
+  bru.setVar("shareContentHref", res.getBody()._links.enclosure.href);
+  bru.setVar("shareId", res.getBody().id);
+}

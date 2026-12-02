@@ -1,0 +1,24 @@
+meta {
+  name: Delete the owner-only folder
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/folders/bruno-private
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 204
+}

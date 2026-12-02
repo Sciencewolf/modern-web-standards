@@ -1,0 +1,28 @@
+meta {
+  name: Authenticated request with Origin
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/evil.html
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 200
+  res.headers["access-control-allow-origin"]: eq *
+  res.headers["access-control-expose-headers"]: contains ETag
+  res.headers["access-control-expose-headers"]: contains Location
+}

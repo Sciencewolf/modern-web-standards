@@ -1,0 +1,29 @@
+meta {
+  name: Guest upload is 403
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: multipartForm
+  auth: basic
+}
+
+auth:basic {
+  username: {{guestUser}}
+  password: {{guestPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+body:multipart-form {
+  file: @file(fixtures/hello.txt)
+}
+
+assert {
+  res.status: eq 403
+  res.headers["content-type"]: contains application/problem+json
+}

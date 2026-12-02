@@ -1,0 +1,30 @@
+meta {
+  name: PUT again replaces it
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: text
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: text/plain
+}
+
+body:text {
+  second version
+}
+
+assert {
+  res.status: eq 204
+  res.headers.etag: isDefined
+}

@@ -1,0 +1,31 @@
+meta {
+  name: POST text/plain is 415
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/folders/guest/bruno-test
+  body: text
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+  Content-Type: text/plain
+}
+
+body:text {
+  not a file
+}
+
+assert {
+  res.status: eq 415
+  res.headers["content-type"]: contains application/problem+json
+  res.headers["accept-post"]: eq "multipart/form-data, application/json"
+}

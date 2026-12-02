@@ -1,0 +1,26 @@
+meta {
+  name: Accept xml
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/folders/guest
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/xml
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: contains application/xml
+  res.body: contains "<link rel=\"up\" href=\"/folders\""
+}

@@ -1,0 +1,17 @@
+meta {
+  name: OPTIONS file metadata
+  type: http
+  seq: 12
+}
+
+options {
+  url: {{baseUrl}}{{fileHref}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+  res.headers.allow: eq "GET, HEAD, PATCH, DELETE, OPTIONS"
+  res.headers["accept-patch"]: eq application/merge-patch+json
+}

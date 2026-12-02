@@ -1,0 +1,26 @@
+meta {
+  name: Get the share
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}{{shareHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.downloads: eq 0
+  res.body._links.collection.href: eq /shares
+}

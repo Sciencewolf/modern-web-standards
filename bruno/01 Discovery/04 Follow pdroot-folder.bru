@@ -1,0 +1,36 @@
+meta {
+  name: Follow pd:root-folder
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}{{rootFolderHref}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.body.path: eq ''
+  res.headers.vary: contains Authorization
+  res.headers["cache-control"]: eq "private, no-cache"
+}
+
+script:post-response {
+  const guest = res.getBody()._embedded.item.find(i => i.name === "guest");
+  bru.setVar("guestFolderHref", guest._links.self.href);
+}
+
+docs {
+  The href comes from the previous response, not from a hard-coded URI.
+}

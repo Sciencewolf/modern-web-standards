@@ -1,0 +1,26 @@
+meta {
+  name: Accept hal+json
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/folders/guest
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Accept: application/hal+json
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-type"]: eq application/hal+json
+  res.headers.vary: contains Accept
+}

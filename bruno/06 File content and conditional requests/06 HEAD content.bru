@@ -1,0 +1,27 @@
+meta {
+  name: HEAD content
+  type: http
+  seq: 6
+}
+
+head {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+assert {
+  res.status: eq 200
+  res.headers["content-length"]: eq "14"
+}
+
+tests {
+  test("res.headers.etag: eq {{contentEtag}}", function () {
+    expect(res.getHeader("etag")).to.equal(bru.getVar("contentEtag"));
+  });
+}

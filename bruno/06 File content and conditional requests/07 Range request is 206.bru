@@ -1,0 +1,25 @@
+meta {
+  name: Range request is 206
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/files/guest/bruno-test/notes.txt/content
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{ownerUser}}
+  password: {{ownerPassword}}
+}
+
+headers {
+  Range: bytes=0-5
+}
+
+assert {
+  res.status: eq 206
+  res.body: eq second
+}
