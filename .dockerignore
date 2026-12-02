@@ -15,3 +15,7 @@ Dockerfile
 .dockerignore
 CLAUDE.md
 CLAUDE.local.md
+scripts/
+README.md
+.env.example
+requirements-dev.txt

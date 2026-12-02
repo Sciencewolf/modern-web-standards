@@ -36,5 +36,6 @@ CMD ["gunicorn", "server:app", \
      "--worker-class", "gthread", \
      "--timeout", "120", \
      "--worker-tmp-dir", "/dev/shm", \
+     "--no-control-socket", \
      "--access-logfile", "-", \
      "--access-logformat", "%(h)s %(t)s \"%(m)s %(U)s %(H)s\" %(s)s %(b)s \"%(a)s\""]
