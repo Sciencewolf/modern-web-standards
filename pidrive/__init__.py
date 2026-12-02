@@ -49,11 +49,12 @@ def create_app(config: Config | None = None) -> Flask:
 
     limiter.init_app(app)
 
-    from .api import files, folders, root, shares, trash
+    from .api import docs, files, folders, root, shares, trash
 
     app.register_blueprint(root.bp)
     app.register_blueprint(folders.bp)
     app.register_blueprint(files.bp)
     app.register_blueprint(shares.bp)
     app.register_blueprint(trash.bp)
+    app.register_blueprint(docs.bp)
     return app
