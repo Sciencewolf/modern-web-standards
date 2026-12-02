@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+bruno/.env
+*.log
+data/
+
+# Claude Code files stay local
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+scripts/requirements_check.py

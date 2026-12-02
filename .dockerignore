@@ -1,0 +1,17 @@
+.git
+.gitignore
+.claude
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.env
+.env.*
+*.log
+data/
+tests/
+bruno/
+Dockerfile
+.dockerignore
+CLAUDE.md
+CLAUDE.local.md
