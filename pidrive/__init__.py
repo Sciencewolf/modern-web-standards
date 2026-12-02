@@ -12,6 +12,7 @@ from .auth import build_accounts
 from .config import Config
 from .hooks import register_hooks
 from .httputil import PiResponse
+from .limits import limiter
 from .problems import register_error_handlers
 from .storage import MetadataPathConverter
 
@@ -46,9 +47,13 @@ def create_app(config: Config | None = None) -> Flask:
 
     app.url_map.converters["meta"] = MetadataPathConverter
 
-    from .api import files, folders, root
+    limiter.init_app(app)
+
+    from .api import files, folders, root, shares, trash
 
     app.register_blueprint(root.bp)
     app.register_blueprint(folders.bp)
     app.register_blueprint(files.bp)
+    app.register_blueprint(shares.bp)
+    app.register_blueprint(trash.bp)
     return app

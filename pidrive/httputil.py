@@ -150,3 +150,18 @@ def read_json(required_type: str, accept_header: str, accept_value: str):
         return json.loads(request.get_data(cache=False) or b"")
     except (ValueError, UnicodeDecodeError):
         raise ApiProblem(400, "The request body is not valid JSON.", type_="malformed-request") from None
+
+
+def page_links(base_href: str, page: int, size: int, total: int) -> tuple[dict, int]:
+    """IANA first/prev/next/last links (and self) for a paged collection. Returns (links, total_pages)."""
+    total_pages = max(1, -(-total // size))
+
+    def href(p: int) -> dict:
+        return {"href": f"{base_href}?page={p}&size={size}"}
+
+    links = {"self": href(page), "first": href(1), "last": href(total_pages)}
+    if page > 1:
+        links["prev"] = href(min(page - 1, total_pages))
+    if page < total_pages:
+        links["next"] = href(page + 1)
+    return links, total_pages

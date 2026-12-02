@@ -7,6 +7,7 @@ from flask import Blueprint, current_app, request
 from ..auth import User, can_read, forbidden, require_owner, require_user
 from ..hal import file_doc, folder_doc
 from ..httputil import accepts, paging, prepare, read_json, represent
+from ..limits import limit_creation
 from ..problems import ApiProblem
 from ..services import move_to_trash, record_new_file
 from ..storage import (
@@ -43,6 +44,7 @@ def _existing_folder(user: User, path: str):
 @bp.route("/folders", methods=METHODS, defaults={"path": ""})
 @bp.route("/folders/<path:path>", methods=METHODS)
 @accepts(post=ACCEPT_POST)
+@limit_creation
 def folder(path: str):
     if request.method == "POST":
         return _post(path)

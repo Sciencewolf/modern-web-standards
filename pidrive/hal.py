@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 from .auth import User, can_read
-from .httputil import CURIES
+from .httputil import CURIES, page_links
 from .services import active_shares, load_meta
 from .storage import (
     Entry,
@@ -46,26 +45,13 @@ def entry_summary(entry: Entry) -> dict:
     }
 
 
-def _page_href(rel: str, page: int, size: int) -> dict:
-    return {"href": f"{folder_href(rel)}?page={page}&size={size}"}
-
-
 def folder_doc(user: User, rel: str, path: Path, page: int, size: int) -> dict:
     entries = [e for e in list_folder(path) if can_read(user, e.rel)]
     total = len(entries)
-    total_pages = max(1, math.ceil(total / size))
     items = entries[(page - 1) * size : page * size]
 
-    links: dict = {
-        "self": _page_href(rel, page, size),
-        "curies": CURIES,
-        "first": _page_href(rel, 1, size),
-        "last": _page_href(rel, total_pages, size),
-    }
-    if page > 1:
-        links["prev"] = _page_href(rel, min(page - 1, total_pages), size)
-    if page < total_pages:
-        links["next"] = _page_href(rel, page + 1, size)
+    paging_links, total_pages = page_links(folder_href(rel), page, size, total)
+    links: dict = {**paging_links, "curies": CURIES}
     links["up"] = {"href": folder_href(parent_of(rel))} if rel else {"href": "/", "title": "Entry point"}
     if rel:
         links["collection"] = {"href": folder_href(parent_of(rel))}

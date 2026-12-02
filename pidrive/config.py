@@ -36,6 +36,7 @@ class Config:
     cors_origins: tuple[str, ...] = ("*",)
     max_upload_mb: int = 512
     trust_proxy: int = 0
+    rate_limit: str = "30 per minute"
     testing: bool = False
 
     @classmethod
@@ -76,4 +77,5 @@ class Config:
             cors_origins=origins,
             max_upload_mb=_int(env, "MAX_UPLOAD_MB", 512),
             trust_proxy=_int(env, "TRUST_PROXY", 0),
+            rate_limit=env.get("RATE_LIMIT", "30 per minute"),
         )
