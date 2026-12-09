@@ -46,6 +46,9 @@ h1{font:800 clamp(26px,6vw,38px)/1.05 "Red Hat Display",sans-serif;margin:8px 0 
 .a p{margin:0 0 10px}.a ul{margin:0 0 10px;padding-left:20px}.a li{margin-bottom:6px}
 .a pre{background:#0b1433;border-radius:10px;padding:10px;overflow-x:auto;font-size:13px}
 .a table{border-collapse:collapse;font-size:14px}.a td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+.card.feed{margin-bottom:16px;box-shadow:none}
+.card.feed .kn{margin-top:6px}
+[hidden]{display:none!important}
 .known{display:inline-block;margin-top:6px;font-size:13px;color:var(--teal)}
 .dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px max(16px,4vw) calc(14px + env(safe-area-inset-bottom))}
 .dock .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:56px 1fr 1fr 56px;gap:8px}
@@ -70,13 +73,14 @@ h1{font:800 clamp(26px,6vw,38px)/1.05 "Red Hat Display",sans-serif;margin:8px 0 
 <body>
 <div class="wrap">
   <h1>Modern webszabványok – tanulókártyák</h1>
-  <p class="sub">Olvasd el a kérdést, mondd ki a választ teljes mondatban, aztán nézd meg.</p>
+  <p class="sub">Görgess lefelé: minden kérdés alatt rögtön ott a válasz. Kikérdezéshez válts a „Kártya” nézetre.</p>
   <div class="prog"><span id="pc">0 / 0 tudom</span><div class="bar"><i id="pb"></i></div></div>
   <div class="scroll"><div class="chips" id="chips"></div></div>
   <div class="tools">
     <button class="tog" id="shuf" aria-pressed="false">Keverés</button>
     <button class="tog" id="unk" aria-pressed="false">Csak amit még nem tudok</button>
-    <div class="seg"><button id="mCard" aria-pressed="true">Kártya</button><button id="mList" aria-pressed="false">Lista</button></div>
+    <button class="tog" id="alw" aria-pressed="true">Válaszok azonnal</button>
+    <div class="seg"><button id="mFeed" aria-pressed="true">Görgetés</button><button id="mCard" aria-pressed="false">Kártya</button><button id="mList" aria-pressed="false">Lista</button></div>
   </div>
   <main id="view"><p class="empty">Betöltés…</p></main>
   <p class="note">A „tudom” jelöléseket ez a böngésző jegyzi meg, ezért telefonon és gépen külön számolódnak.</p>
@@ -94,8 +98,11 @@ const DATA = {"topics": ["Webszabványok (Web Standards)", "HTTP/1.1", "HTTP rev
 {
 const $ = id => document.getElementById(id);
 const KEY = "mws-kartyak-v1";
-let D = null, known = new Set(), topic = -1, mode = "card", shuffle = false, onlyUnknown = false, deck = [], pos = 0, shown = false, query = "";
+let D = null, known = new Set(), topic = -1, mode = "feed", shuffle = false, onlyUnknown = false, deck = [], pos = 0, shown = false, query = "", always = true;
 try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+try { always = localStorage.getItem(KEY + "-azonnal") !== "0"; } catch (e) {}
+shown = always;
+document.getElementById("alw").setAttribute("aria-pressed", always);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -103,7 +110,7 @@ function build() {
   let ids = D.cards.map((c, i) => i).filter(i => topic < 0 || D.cards[i].t === topic);
   if (onlyUnknown) ids = ids.filter(i => !known.has(i));
   if (shuffle) for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  deck = ids; pos = 0; shown = false;
+  deck = ids; pos = 0; shown = always;
 }
 function progress() {
   const pool = D.cards.map((c, i) => i).filter(i => topic < 0 || D.cards[i].t === topic);
@@ -147,21 +154,45 @@ function listView() {
   const s = $("srch");
   s.oninput = () => { query = s.value; const p = s.selectionStart; listView(); const n = $("srch"); n.focus(); n.setSelectionRange(p, p); };
 }
-function render() { progress(); chips(); mode === "card" ? cardView() : listView(); }
-function go(d) { const n = pos + d; if (n >= 0 && n < deck.length) { pos = n; shown = false; cardView(); window.scrollTo({top: 0}); } }
+function feedView() {
+  $("dock").hidden = true;
+  if (!deck.length) { $("view").innerHTML = `<p class="empty">${onlyUnknown ? "Ebben a témában mindent tudsz." : "Nincs kártya."}</p>`; return; }
+  $("view").innerHTML = deck.map((i, n) => { const c = D.cards[i]; return `<article class="card feed">
+    <div class="meta"><span>${esc(D.topics[c.t])}</span><span>${n + 1} / ${deck.length} <span class="pts ${c.p === 4 ? "p4" : ""}">${c.p} pont</span></span></div>
+    <h2 class="q">${c.q}</h2>
+    <div class="a">${c.a}</div>
+    <button class="tog kn" data-i="${i}" aria-pressed="${known.has(i)}">${known.has(i) ? "✓ Tudom" : "Megjelölöm, hogy tudom"}</button>
+  </article>`; }).join("");
+}
+function render() {
+  progress(); chips();
+  const ids = {feed: "mFeed", card: "mCard", list: "mList"};
+  for (const [m, id] of Object.entries(ids)) $(id).setAttribute("aria-pressed", m === mode);
+  $("alw").hidden = mode !== "card";
+  mode === "feed" ? feedView() : mode === "card" ? cardView() : listView();
+}
+function go(d) { const n = pos + d; if (n >= 0 && n < deck.length) { pos = n; shown = always; cardView(); window.scrollTo({top: 0}); } }
 function mark(k) {
   if (!deck.length) return;
   const i = deck[pos];
   k ? known.add(i) : known.delete(i); save(); progress();
-  if (onlyUnknown && k) { deck.splice(pos, 1); if (pos >= deck.length) pos = Math.max(0, deck.length - 1); shown = false; cardView(); }
+  if (onlyUnknown && k) { deck.splice(pos, 1); if (pos >= deck.length) pos = Math.max(0, deck.length - 1); shown = always; cardView(); }
   else if (pos < deck.length - 1) go(1); else cardView();
 }
 
 $("chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; topic = +b.dataset.t; build(); render(); };
 $("shuf").onclick = () => { shuffle = !shuffle; $("shuf").setAttribute("aria-pressed", shuffle); build(); render(); };
 $("unk").onclick = () => { onlyUnknown = !onlyUnknown; $("unk").setAttribute("aria-pressed", onlyUnknown); build(); render(); };
-$("mCard").onclick = () => { mode = "card"; $("mCard").setAttribute("aria-pressed", true); $("mList").setAttribute("aria-pressed", false); render(); };
-$("mList").onclick = () => { mode = "list"; $("mList").setAttribute("aria-pressed", true); $("mCard").setAttribute("aria-pressed", false); render(); };
+$("alw").onclick = () => { always = !always; $("alw").setAttribute("aria-pressed", always); try { localStorage.setItem(KEY + "-azonnal", always ? "1" : "0"); } catch (e) {} shown = always; if (mode === "card") cardView(); };
+$("mFeed").onclick = () => { mode = "feed"; render(); };
+$("mCard").onclick = () => { mode = "card"; render(); };
+$("mList").onclick = () => { mode = "list"; render(); };
+$("view").addEventListener("click", e => {
+  const b = e.target.closest(".kn"); if (!b) return;
+  const i = +b.dataset.i;
+  known.has(i) ? known.delete(i) : known.add(i); save(); progress();
+  b.setAttribute("aria-pressed", known.has(i)); b.textContent = known.has(i) ? "✓ Tudom" : "Megjelölöm, hogy tudom";
+});
 $("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
 $("yes").onclick = () => mark(true); $("no").onclick = () => mark(false);
 document.addEventListener("keydown", e => {
